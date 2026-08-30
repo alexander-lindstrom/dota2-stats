@@ -15,6 +15,7 @@
   --safe-250: #86b6ef;
   --safe-650: #104281;
   --off: #eb6834;
+  --pub: #0e8f76;
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) {
@@ -31,6 +32,7 @@
     --safe-250: #86b6ef;
     --safe-650: #9ec5f4;
     --off: #d95926;
+    --pub: #27ab90;
   }
 }
 :root[data-theme="dark"] {
@@ -47,6 +49,7 @@
   --safe-250: #86b6ef;
   --safe-650: #9ec5f4;
   --off: #d95926;
+  --pub: #27ab90;
 }
 body { background: var(--page); color: var(--ink); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
 .wrap { max-width: 880px; margin: 0 auto; padding: 40px 20px 72px; }
@@ -78,6 +81,15 @@ details.section[open] > summary .chev { transform: rotate(0deg); }
 details.section > summary .hint { color: var(--muted); font-size: 13px; margin-left: auto; }
 details.section > summary:hover h2 { color: var(--safe); }
 .body { padding-bottom: 22px; }
+
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); padding: 3px; gap: 3px; margin: 2px 0 14px; }
+.seg button {
+  font: 600 13px "Chakra Petch", system-ui, sans-serif; letter-spacing: 0.02em;
+  color: var(--ink-2); background: none; border: none; border-radius: 6px;
+  padding: 7px 14px; cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--safe); color: #fff; }
+.seg button:focus-visible { outline: 2px solid var(--safe); outline-offset: 2px; }
 
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 4px 0 8px; }
 .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px 12px; }
@@ -115,50 +127,90 @@ a { color: var(--safe); }
 </style>
 
 <div class="wrap">
-  <p class="eyebrow">Patch 7.41–7.41e · Six tier-1 events · 736 games · 1,471 lane matchups · OpenDota parsed replays</p>
+  <p class="eyebrow">Patch 7.41–7.41e · Pro: 6 tier-1 events, 1,471 lanes · Pubs: 31,034 all-Immortal games, 51,421 lanes</p>
   <h1>Who wins the lane: safelane or offlane?</h1>
-  <p class="verdict"><strong>The safelane usually wins the lane.</strong>
-  We compared the two cores in every lane: the carry against the offlaner, on gold plus XP at minute 8.
-  The carry was ahead in <strong>66%</strong> of 1,471 lanes from the six top events on patch 7.41, typically by +355 gold.
-  Counting the supports too, the safelane side still wins <strong>57%</strong>.
-  The result holds at every event. It also holds under all 27 definitions we tested.</p>
+  <p class="verdict"><strong>The safelane usually wins the lane in patch 7.41. Both in tier-1 pro games and ranked Immortal pubs.</strong>
+  We compared carry versus offlane by gold plus XP at minute 8.
+  In pro games the carry was ahead in <strong>66%</strong> of lanes.
+  In Immortal pubs: <strong>58%</strong>.
+  This was true for every event, in every month, and under every definition we tested.</p>
 
   <details class="section" open>
     <summary><span class="chev">▼</span><h2>Main results</h2></summary>
     <div class="body">
-      <div class="kpis">
-        <div class="kpi"><div class="v" style="color:var(--safe)">66.0%</div><div class="l">of lanes where the carry beat the offlaner</div><div class="n">gold+XP at minute 8 · 971 / 1,471 · 95% CI 63.5–68.4%</div></div>
-        <div class="kpi"><div class="v">57.0%</div><div class="l">of lanes won when supports are counted too</div><div class="n">lane duo · 839 / 1,471</div></div>
-        <div class="kpi"><div class="v">27 / 27</div><div class="l">tested definitions favor the safelane</div><div class="n">range 53.2% – 68.5%</div></div>
-        <div class="kpi"><div class="v">57.4%</div><div class="l">game winrate after winning the lane</div><div class="n">vs 35.6% after losing it</div></div>
+      <div class="seg" role="group" aria-label="Dataset">
+        <button id="segPro" aria-pressed="true">Pro · tier-1 events</button>
+        <button id="segPub" aria-pressed="false">Immortal pubs</button>
       </div>
 
-      <h3>The result is the same at every event</h3>
-      <p class="sub">Share of lanes where the carry won, per event, in calendar order.
-      The gray bars are 95% confidence intervals. No event was below 59%.
-      From PGL Wallachia onward the carry's edge grew steadily; the first event bucks the trend, but at n = 56 its interval is wide.
-      Balance changes in the letter patches may explain the rise. A different field of teams at each event may also play a part.</p>
-      <div class="card chart-scroll"><div id="eventChart" style="min-width:620px"></div></div>
+      <div id="proView">
+        <div class="kpis">
+          <div class="kpi"><div class="v" style="color:var(--safe)">66.0%</div><div class="l">of lanes where the carry beat the offlaner</div><div class="n">gold+XP at minute 8 · 971 / 1,471</div></div>
+          <div class="kpi"><div class="v">57.0%</div><div class="l">of lanes won when supports are counted too</div><div class="n">lane duo · 839 / 1,471</div></div>
+          <div class="kpi"><div class="v">27 / 27</div><div class="l">tested definitions favor the safelane</div><div class="n">range 53.2% – 68.5%</div></div>
+          <div class="kpi"><div class="v">57.4%</div><div class="l">game winrate after winning the lane</div><div class="n">vs 35.6% after losing it</div></div>
+        </div>
 
-      <h3>Winning the lane matters</h3>
-      <p class="sub">Game outcome for the safelane team, split by whether its carry won the lane.
-      An offlane lane win converts slightly better (64% vs 57%) — winning the lane you were expected to lose says more about the game.</p>
-      <div class="conv">
-        <div class="kpi"><div class="v" style="color:var(--safe)">57.4%</div><div class="l">game winrate when the carry <strong>won</strong> the lane</div><div class="n">n = 971</div></div>
-        <div class="kpi"><div class="v" style="color:var(--off)">35.6%</div><div class="l">game winrate when the carry <strong>lost</strong> the lane</div><div class="n">n = 500 · the offlane team wins 64.4%</div></div>
+        <h3>The result is the same at every event</h3>
+        <p class="sub">Share of lanes where the carry won, per event.
+        Gray bars are 95% confidence intervals. No event was below 59%.
+        The edge grew steadily from PGL Wallachia onward.
+        The first event bucks the trend, but with 56 lanes its interval is wide.</p>
+        <div class="card chart-scroll"><div id="eventChart" style="min-width:620px"></div></div>
+
+        <h3>Winning the lane matters</h3>
+        <p class="sub">Game outcome for the safelane team, split by whether its carry won the lane.
+        An offlane lane win converts slightly better: 64% versus 57%.
+        Winning the lane you were expected to lose says more about the game.</p>
+        <div class="conv">
+          <div class="kpi"><div class="v" style="color:var(--safe)">57.4%</div><div class="l">game winrate when the carry <strong>won</strong> the lane</div><div class="n">n = 971</div></div>
+          <div class="kpi"><div class="v" style="color:var(--off)">35.6%</div><div class="l">game winrate when the carry <strong>lost</strong> the lane</div><div class="n">n = 500 · the offlane team wins 64.4%</div></div>
+        </div>
+      </div>
+
+      <div id="pubView" hidden>
+        <div class="kpis">
+          <div class="kpi"><div class="v" style="color:var(--safe)">58.3%</div><div class="l">of lanes where the carry beat the offlaner</div><div class="n">gold+XP at minute 8 · 29,955 / 51,421</div></div>
+          <div class="kpi"><div class="v">56.2%</div><div class="l">of lanes won when supports are counted too</div><div class="n">lane duo · 28,908 / 51,421</div></div>
+          <div class="kpi"><div class="v">60.0%</div><div class="l">of lanes won on net worth, deaths priced in</div><div class="n">core net worth at minute 8</div></div>
+          <div class="kpi"><div class="v">56.7%</div><div class="l">game winrate after winning the lane</div><div class="n">vs 40.7% after losing it</div></div>
+        </div>
+
+        <h3>The result is the same in every month</h3>
+        <p class="sub">Share of lanes where the carry won, per month.
+        Gray bars are 95% confidence intervals. Every month sits between 56% and 59%.
+        The pub edge stayed flat while the pro edge grew over the same patch.</p>
+        <div class="card chart-scroll"><div id="monthChart" style="min-width:620px"></div></div>
+
+        <h3>Winning the lane matters here too</h3>
+        <p class="sub">Same split as for pro. Losing the lane costs less at Immortal.
+        The losing side still wins 41% of its games, against 36% in pro.</p>
+        <div class="conv">
+          <div class="kpi"><div class="v" style="color:var(--safe)">56.7%</div><div class="l">game winrate when the carry <strong>won</strong> the lane</div><div class="n">n = 29,955</div></div>
+          <div class="kpi"><div class="v" style="color:var(--off)">40.7%</div><div class="l">game winrate when the carry <strong>lost</strong> the lane</div><div class="n">n = 21,446 · the offlane team wins 59.3%</div></div>
+        </div>
       </div>
     </div>
   </details>
 
   <details class="section">
-    <summary><span class="chev">▼</span><h2>Analysis</h2><span class="hint">robustness · margins · heroes</span></summary>
+    <summary><span class="chev">▼</span><h2>Analysis</h2><span class="hint">pro vs pubs · robustness · margins · heroes</span></summary>
     <div class="body">
-      <h3 style="margin-top:8px">The verdict survives every definition</h3>
-      <p class="sub">We tested three lenses, three metrics, and three time cutoffs. That gives 27 variants.
+      <h3 style="margin-top:8px">Pros press the advantage harder</h3>
+      <p class="sub">Same definitions on both datasets. Counting whole duos, pro and pubs are nearly identical.
+      The gap is in the cores. Pro carries end up ahead far more often.
+      Pub intervals are tiny because the sample is 35 times larger.</p>
+      <div class="legend">
+        <span><span class="sw" style="background:var(--safe)"></span>Pro</span>
+        <span><span class="sw" style="background:var(--pub)"></span>Immortal pubs</span>
+      </div>
+      <div class="card chart-scroll"><div id="compareChart" style="min-width:620px"></div></div>
+
+      <h3>The pro verdict survives every definition</h3>
+      <p class="sub">For the pro data we tested three lenses, three metrics, and three time cutoffs. That gives 27 variants.
       Each dot is the safelane's share of lane wins under one variant. Every dot sits right of the 50% line.
-      A typical 95% confidence interval is ±2.5 points.
-      The core-vs-core comparison is the primary definition. The two duo lenses are sensitivity checks.
-      One more pattern stands out: the XP edge is smaller than the gold edge.
+      The pub variants point the same way, at 55% to 60%.
+      One more pattern shows in both datasets. The XP edge is smaller than the gold edge.
       The safelane advantage is more farm than experience.</p>
       <div class="legend">
         <span><span class="sw" style="background:var(--safe-250)"></span>minute 6</span>
@@ -168,16 +220,24 @@ a { color: var(--safe); }
       <div class="card chart-scroll"><div id="gridChart" style="min-width:620px"></div></div>
 
       <h3>Most lanes are close</h3>
-      <p class="sub">All 1,471 lanes, binned by the gold gap between the two cores at minute 8 (carry minus offlaner).
-      Right of zero: the carry was ahead. In half of all lanes the gap is between −160 and +890 gold. Hover a bar for detail.</p>
+      <p class="sub">All lanes, binned by the gold gap between the two cores at minute 8, carry minus offlaner.
+      Right of zero: the carry was ahead.
+      In pro, half of all lanes fall between −160 and +890 gold. In pubs, between −380 and +780.
+      Counting lanes within ±100 gold+XP as draws changes little.
+      About 5% of lanes are that close. The safelane share of the rest is 66.3% in pro and 58.8% in pubs.
+      Hover a bar for detail.</p>
       <div class="legend">
         <span><span class="sq" style="background:var(--safe)"></span>Carry ahead</span>
         <span><span class="sq" style="background:var(--off)"></span>Offlaner ahead</span>
       </div>
-      <div class="card chart-scroll"><div id="hist" style="min-width:640px"></div></div>
+      <div class="duo">
+        <div class="card chart-scroll"><div id="histPro" style="min-width:300px"></div></div>
+        <div class="card chart-scroll"><div id="histPub" style="min-width:300px"></div></div>
+      </div>
 
-      <h3>The draft decides much of it</h3>
-      <p class="sub">Lane winrate per core hero, core vs core. The core is the player with the most last hits in the lane.
+      <h3>The draft decides much of it (pro)</h3>
+      <p class="sub">Lane winrate per core hero in the pro games.
+      The core is the player with the most last hits in the lane.
       Only heroes with 12 or more lanes on the patch are shown.
       Some offlaners lose the lane by design. Lycan wins 9% of his lanes because he leaves for the jungle early.
       Greedy safelaners like Faceless Void (31%) also concede on purpose.
@@ -200,19 +260,23 @@ a { color: var(--safe); }
   </details>
 
   <details class="section">
-    <summary><span class="chev">▼</span><h2>Method and limitations</h2><span class="hint">sources · SQL · caveats</span></summary>
+    <summary><span class="chev">▼</span><h2>Method and limitations</h2><span class="hint">sources · queries · caveats</span></summary>
     <div class="body">
-      <h3 style="margin-top:8px">Data source</h3>
-      <p class="notes">All data comes from OpenDota's SQL explorer at <code>api.opendota.com/api/explorer</code>.
-      It runs read-only SQL against their Postgres database of parsed pro matches.
-      Every pro game is parsed from the replay file. That gives per-minute gold and XP arrays and a lane tag per player.
-      No other sources were needed. Liquipedia was only used implicitly, to decide which events count as tier 1.</p>
+      <h3 style="margin-top:8px">Data sources</h3>
+      <p class="notes"><strong>Pro games</strong> come from OpenDota's SQL explorer at <code>api.opendota.com/api/explorer</code>,
+      which runs read-only SQL against their database of parsed pro replays.
+      Every pro game is parsed, giving per-minute gold and XP arrays and a lane tag per player.</p>
+      <p class="notes"><strong>Immortal pubs</strong> come from the Stratz GraphQL API at <code>api.stratz.com/graphql</code> (free token).
+      Candidate matches were sampled evenly across the patch from OpenDota's public match feed.
+      Games Stratz rates Immortal-average (<code>rank: 80</code>) were kept and fetched with per-minute stats.
+      Where both sites parsed the same game, the lane tags agree 59 times out of 60 and the per-minute values match exactly.
+      The two datasets are directly comparable.</p>
 
       <h3>Scope</h3>
-      <p class="notes">The six tier-1 events played on patch 7.41. Qualifiers and tier-2 leagues are excluded.
-      736 of 738 games are parsed and included. OpenDota stores the major patch only.
-      So "7.41" here covers base 7.41 through 7.41e, with no way to split them.
-      ESL One Birmingham straddled the patch release. Only its 7.41 games are included.</p>
+      <p class="notes"><strong>Pro:</strong> the six tier-1 events played on patch 7.41. Qualifiers and tier-2 leagues are excluded.
+      736 of 738 games are parsed and included. OpenDota stores the major patch only,
+      so "7.41" covers base 7.41 through 7.41e with no way to split them.
+      ESL One Birmingham straddled the patch release; only its 7.41 games are included.</p>
       <table style="max-width:560px; margin: 10px 0 4px">
         <thead><tr><th>Event</th><th class="num">League&nbsp;ID</th><th class="num">Games</th><th>Dates</th></tr></thead>
         <tbody>
@@ -224,9 +288,15 @@ a { color: var(--safe); }
           <tr><td>The International 2026</td><td class="num">19719</td><td class="num">147</td><td>Aug 13–23</td></tr>
         </tbody>
       </table>
+      <p class="notes" style="margin-top:14px"><strong>Pubs:</strong> 31,034 ranked all-draft games from March 24 to August 29, 2026,
+      sampled uniformly across the patch. All are lobbies Stratz rates Immortal-average.
+      Checked against the medals recorded at match time, about 60% are strictly all-ten-Immortal.
+      The rest include one to four Divine 4–5 players.
+      Restricting to games where all ten players hold an Immortal medal (16,749 games) gives the same result: 58.4%.
+      Stratz has full per-minute stats for about 71% of Immortal games. The others are dropped.</p>
 
-      <h3>The query</h3>
-      <p class="notes">One query per event. Note that Postgres arrays are 1-indexed, so <code>gold_t[9]</code> is the value at minute 8.</p>
+      <h3>The queries</h3>
+      <p class="notes">Pro, one query per event. Postgres arrays are 1-indexed, so <code>gold_t[9]</code> is minute 8.</p>
       <pre><code>SELECT pm.match_id, m.leagueid, m.start_time, m.radiant_win,
        (pm.player_slot &lt; 128) AS is_radiant,
        pm.lane_role,          -- 1 = safelane, 2 = mid, 3 = offlane
@@ -242,43 +312,63 @@ WHERE m.leagueid = :leagueid      -- one of the six IDs above
   AND mp.patch = '7.41'
   AND m.version IS NOT NULL       -- parsed games only
   AND pm.lane_role IS NOT NULL</code></pre>
-      <p class="notes">Sent as a GET request: <code>https://api.opendota.com/api/explorer?sql=...</code> (URL-encoded).
-      The aggregation happens in a small Python script: <code>patch741_lane_analysis.py</code>.</p>
+      <p class="notes">Pubs, one GraphQL query per batch of matches:</p>
+      <pre><code>{ match(id: ...) {
+    didRadiantWin rank startDateTime
+    topLaneOutcome midLaneOutcome bottomLaneOutcome
+    players {
+      heroId isRadiant lane position
+      stats { goldPerMinute experiencePerMinute
+              lastHitsPerMinute networthPerMinute } } } }</code></pre>
+      <p class="notes">Stratz array semantics, verified against OpenDota on shared games:
+      <code>experiencePerMinute</code> and <code>lastHitsPerMinute</code> are per-minute gains, so their
+      running sums equal OpenDota's cumulative values exactly. <code>goldPerMinute</code> is a running
+      average: earned gold at minute m is <code>gpm[m−1] · m</code>, within ±4 gold of the replay value.
+      <code>networthPerMinute</code> is total net worth at each minute.</p>
 
       <h3>How a lane winner is decided</h3>
       <ul class="notes">
-        <li><strong>Lane matchups.</strong> OpenDota tags each player with a lane, based on where they stood in the early game.
+        <li><strong>Lane matchups.</strong> Each player carries a lane tag derived from where they stood in the early game.
         Each game gives two matchups: each safelane against the opposing offlane.</li>
-        <li><strong>Three lenses.</strong> The primary lens compares only the two cores: the carry against the offlaner.
+        <li><strong>Two lenses.</strong> The primary lens compares only the two cores: the carry against the offlaner.
         The core is the player with the most last hits in the lane.
         Last hits identify the core better than gold, since a kill-fed pos 4 can top the gold chart.
         The core lens also sidesteps support rotations. Where a support stands at minute 8 is strategy, not lane outcome.
-        Two duo lenses serve as sensitivity checks. One drops players flagged as roaming. The other keeps them.</li>
-        <li><strong>Three metrics.</strong> Gold, XP, and gold+XP combined. The combined metric is primary.
-        XP is hard to compensate by leaving the lane. A zoned-out laner loses XP even if they find farm elsewhere.</li>
-        <li><strong>Three cutoffs.</strong> Minute 6, 8, and 10. Minute 8 is primary.
-        At minute 6 the lanes have barely differentiated. By minute 10 junglers and rotations blur the picture.
-        In practice the cutoff barely matters. Core verdicts at minute 6 and 10 agree in 81% of lanes.</li>
-        <li><strong>Winner.</strong> The core with the higher value wins the matchup.
-        In the duo lenses, the sides are compared on the mean value per laner. Ties count as no win.</li>
+        A duo lens serves as the sensitivity check: the mean over all laners on each side, roamers excluded.</li>
+        <li><strong>Metrics.</strong> Gold, XP, and gold+XP combined. The combined metric is primary.
+        XP is hard to compensate by leaving the lane. A zoned-out laner loses XP even if they find farm elsewhere.
+        For pubs, net worth at minute 8 is also available and agrees (60.0%).</li>
+        <li><strong>Cutoff.</strong> Minute 8. At minute 6 the lanes have barely differentiated.
+        By minute 10 junglers and rotations blur the picture. In practice it barely matters:
+        pro core verdicts at minute 6 and 10 agree in 81% of lanes.</li>
+        <li><strong>Winner.</strong> The side with the higher value wins the matchup. Exact ties count as no win.
+        Treating near-ties as draws changes little. See "Most lanes are close" above.</li>
       </ul>
 
       <h3>Limitations</h3>
       <ul class="notes">
-        <li><strong>Gold is "earned", not net worth.</strong> The <code>gold_t</code> array is total earned gold.
-        Dying costs nothing in this metric. A lane with equal farm but two extra deaths still counts as even.
-        Fixing this would need the kill logs from each match. That is one API call per game, about 740 in total.</li>
+        <li><strong>Earned gold ignores deaths</strong> in the primary metric. A lane with equal farm but two extra
+        deaths counts as even. The pub data has true net worth, where deaths are priced in.
+        It points the same way but slightly stronger: 60.0% versus 58.3%.
+        If anything, this bias understates the safelane edge.</li>
         <li><strong>Farm is not intent.</strong> Some drafts give up a lane on purpose and aim to win later.
-        This analysis measures farm equity at minute 8, not whether the laning plan worked.</li>
-        <li><strong>Lanes in one game are not independent.</strong> Both matchups share the same draft and the same teams.
-        The confidence intervals ignore this, so they are slightly too narrow.</li>
-        <li><strong>Lane tags can be wrong.</strong> The lane and roaming flags come from OpenDota's parser.
-        Unusual strategies, like lane swaps in the first minutes, can be mislabeled.</li>
+        This measures farm equity at minute 8, not whether the laning plan worked.</li>
+        <li><strong>Lanes in one game are not independent.</strong> Both matchups share the same draft and teams.
+        The confidence intervals ignore this, so they are slightly too narrow. This applies to both datasets.</li>
+        <li><strong>Lane tags can be wrong.</strong> They come from replay parsers.
+        Unusual strategies such as early lane swaps can be mislabeled.
+        The two sources agree 59/60 where both parsed the same game.</li>
+        <li><strong>"All-Immortal" is approximate.</strong> The pub lobbies are Immortal-average.
+        About 40% contain one to four Divine 4–5 players.
+        The strictly-all-Immortal subset gives the same answer.</li>
+        <li><strong>Letter patches share one label.</strong> Neither source separates 7.41 from 7.41a–e except by date.
+        Splitting at 7.41e (July 31) shows no change in pubs: 58.3% before, 58.0% after.
+        That date also compressed Immortal MMR numbers. Medals were unaffected.</li>
       </ul>
     </div>
   </details>
 
-  <footer>Data: OpenDota SQL explorer · patch 7.41–7.41e · generated 2026-08-29 · scripts: <code style="font-size:11px">patch741_lane_analysis.py</code> · companion report: TI2026-only edition</footer>
+  <footer>Data: OpenDota (pro replays) · Stratz (Immortal pubs) · patch 7.41–7.41e · updated 2026-08-30</footer>
 </div>
 
 <div class="tooltip" id="tt"></div>
@@ -306,7 +396,22 @@ const EVENTS = [
   ["Esports World Cup", "Jul", 314, 68.5, 63.1, 73.4],
   ["The International", "Aug", 294, 71.4, 66.0, 76.3]
 ];
-const BINS = [{"lo":-2400,"n":3},{"lo":-2000,"n":6},{"lo":-1600,"n":25},{"lo":-1200,"n":73},{"lo":-800,"n":140},{"lo":-400,"n":218},{"lo":0,"n":308},{"lo":400,"n":279},{"lo":800,"n":238},{"lo":1200,"n":95},{"lo":1600,"n":52},{"lo":2000,"n":28},{"lo":2400,"n":6}];
+const MONTHS = [
+  ["March", 2418, 56.2, 54.2, 58.2],
+  ["April", 9264, 58.0, 57.0, 59.0],
+  ["May", 8754, 58.1, 57.1, 59.1],
+  ["June", 9935, 58.9, 57.9, 59.8],
+  ["July", 9908, 58.8, 57.8, 59.8],
+  ["August", 11142, 58.0, 57.1, 58.9]
+];
+const COMPARE = [
+  ["Cores, gold + XP (primary)", [66.0, 63.5, 68.4], [58.3, 57.8, 58.7]],
+  ["Cores, gold only", [68.3, 65.8, 70.6], [59.2, 58.8, 59.7]],
+  ["Cores, XP only", [60.0, 57.5, 62.5], [55.2, 54.8, 55.7]],
+  ["Lane duos, gold + XP", [57.0, 54.5, 59.5], [56.2, 55.8, 56.6]]
+];
+const BINS_PRO = [{"lo":-2400,"n":3},{"lo":-2000,"n":6},{"lo":-1600,"n":25},{"lo":-1200,"n":73},{"lo":-800,"n":140},{"lo":-400,"n":218},{"lo":0,"n":308},{"lo":400,"n":279},{"lo":800,"n":238},{"lo":1200,"n":95},{"lo":1600,"n":52},{"lo":2000,"n":28},{"lo":2400,"n":6}];
+const BINS_PUB = [{"lo":-2800,"n":45},{"lo":-2400,"n":187},{"lo":-2000,"n":691},{"lo":-1600,"n":1733},{"lo":-1200,"n":3464},{"lo":-800,"n":6145},{"lo":-400,"n":8523},{"lo":0,"n":9552},{"lo":400,"n":8610},{"lo":800,"n":6202},{"lo":1200,"n":3704},{"lo":1600,"n":1704},{"lo":2000,"n":641},{"lo":2400,"n":171},{"lo":2800,"n":33}];
 const SAFE_HEROES = [["Necrophos",47,89],["Shadow Fiend",106,89],["Weaver",12,83],["Clinkz",32,81],["Drow Ranger",89,81],["Lone Druid",82,76],["Beastmaster",16,75],["Windranger",104,72],["Kez",124,70],["Gyrocopter",20,70],["Ursa",33,70],["Muerta",52,67],["Doom",21,67],["Lifestealer",54,65],["Naga Siren",14,64],["Lina",14,64],["Terrorblade",58,64],["Nature's Prophet",35,63],["Spectre",17,59],["Sven",23,57],["Luna",34,56],["Monkey King",56,55],["Tiny",176,55],["Alchemist",75,52],["Templar Assassin",22,45],["Phantom Lancer",26,38],["Faceless Void",32,31]];
 const OFF_HEROES = [["Necrophos",24,67],["Viper",17,59],["Axe",124,48],["Undying",21,48],["Bristleback",32,47],["Dawnbreaker",69,43],["Enigma",37,43],["Magnus",13,38],["Pangolier",48,38],["Doom",115,37],["Night Stalker",23,35],["Tidehunter",79,34],["Snapfire",24,33],["Beastmaster",73,33],["Batrider",34,32],["Mars",28,32],["Underlord",100,32],["Timbersaw",92,32],["Brewmaster",23,30],["Slardar",80,30],["Dark Seer",64,25],["Largo",118,25],["Centaur Warrunner",107,21],["Primal Beast",20,15],["Lycan",44,9]];
 
@@ -321,16 +426,30 @@ function showTT(e, html) {
 }
 function hideTT() { tt.style.opacity = 0; }
 
+// ---- pro / pubs toggle ----
+(function () {
+  const pro = document.getElementById("segPro"), pub = document.getElementById("segPub");
+  const vPro = document.getElementById("proView"), vPub = document.getElementById("pubView");
+  function set(showPro) {
+    pro.setAttribute("aria-pressed", showPro);
+    pub.setAttribute("aria-pressed", !showPro);
+    vPro.hidden = !showPro;
+    vPub.hidden = showPro;
+  }
+  pro.addEventListener("click", () => set(true));
+  pub.addEventListener("click", () => set(false));
+})();
+
 // dot-plot axis: share of lanes won by the safelane side
 function axisX(W, ml, mr, lo, hi) { return v => ml + (v - lo) / (hi - lo) * (W - ml - mr); }
 
-// ---- definition matrix ----
+// ---- definition matrix (pro) ----
 (function () {
   const W = 720, ml = 200, mr = 24, rowH = 26, grpH = 26, topPad = 8;
   let rows = 0; GRID.forEach(g => rows += g.rows.length);
   const H = topPad + GRID.length * grpH + rows * rowH + 34;
   const X = axisX(W, ml, mr, 40, 75);
-  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Safelane win share by definition">`;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Safelane win share by definition (pro)">`;
   for (let v = 40; v <= 75; v += 5) {
     const em = v === 50;
     s += `<line x1="${X(v)}" x2="${X(v)}" y1="${topPad}" y2="${H - 30}" stroke="var(${em ? "--axis" : "--grid"})" stroke-width="${em ? 1.5 : 1}"/>`;
@@ -354,50 +473,82 @@ function axisX(W, ml, mr, lo, hi) { return v => ml + (v - lo) / (hi - lo) * (W -
   document.getElementById("gridChart").innerHTML = s;
 })();
 
-// ---- per-event ----
-(function () {
+// ---- per-event (pro) and per-month (pubs) dot plots ----
+function rowPlot(elId, rows, ariaLabel, xLo, xHi, xStep, tipFn) {
   const W = 720, ml = 200, mr = 24, rowH = 34, topPad = 8;
-  const H = topPad + EVENTS.length * rowH + 34;
-  const X = axisX(W, ml, mr, 40, 90);
-  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Carry lane-win share per event">`;
-  for (let v = 40; v <= 90; v += 10) {
+  const H = topPad + rows.length * rowH + 34;
+  const X = axisX(W, ml, mr, xLo, xHi);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${ariaLabel}">`;
+  for (let v = xLo; v <= xHi; v += xStep) {
     const em = v === 50;
     s += `<line x1="${X(v)}" x2="${X(v)}" y1="${topPad}" y2="${H - 30}" stroke="var(${em ? "--axis" : "--grid"})" stroke-width="${em ? 1.5 : 1}"/>`;
     s += `<text x="${X(v)}" y="${H - 14}" text-anchor="middle"${em ? ' style="font-weight:600"' : ""}>${v}%</text>`;
   }
-  EVENTS.forEach((ev, i) => {
+  rows.forEach((r, i) => {
+    const [name, sub, n, mid, lo, hi] = r;
     const cy = topPad + i * rowH + rowH / 2;
-    s += `<text x="${ml - 12}" y="${cy - 2}" text-anchor="end" class="lbl">${ev[0]}</text>`;
-    s += `<text x="${ml - 12}" y="${cy + 11}" text-anchor="end">${ev[1]} · n=${ev[2]}</text>`;
-    s += `<line x1="${X(ev[4])}" x2="${X(ev[5])}" y1="${cy}" y2="${cy}" stroke="var(--axis)" stroke-width="2" stroke-linecap="round"/>`;
-    s += `<circle cx="${X(ev[3])}" cy="${cy}" r="6" fill="var(--safe)" stroke="var(--surface)" stroke-width="2" class="dot" data-t="<strong>${ev[0]}</strong><br>carry won ${ev[3].toFixed(1)}% of ${ev[2]} lanes<br>95% CI ${ev[4].toFixed(1)}–${ev[5].toFixed(1)}%"/>`;
-    if (X(ev[5]) + 52 <= W) {
-      s += `<text x="${X(ev[5]) + 9}" y="${cy + 4}" class="val" style="font-weight:600">${ev[3].toFixed(1)}%</text>`;
+    s += `<text x="${ml - 12}" y="${cy - 2}" text-anchor="end" class="lbl">${name}</text>`;
+    s += `<text x="${ml - 12}" y="${cy + 11}" text-anchor="end">${sub} · n=${n.toLocaleString("en")}</text>`;
+    s += `<line x1="${X(lo)}" x2="${X(hi)}" y1="${cy}" y2="${cy}" stroke="var(--axis)" stroke-width="2" stroke-linecap="round"/>`;
+    s += `<circle cx="${X(mid)}" cy="${cy}" r="6" fill="var(--safe)" stroke="var(--surface)" stroke-width="2" class="dot" data-t="${tipFn(r)}"/>`;
+    if (X(hi) + 52 <= W) {
+      s += `<text x="${X(hi) + 9}" y="${cy + 4}" class="val" style="font-weight:600">${mid.toFixed(1)}%</text>`;
     } else {
-      s += `<text x="${X(ev[4]) - 9}" y="${cy + 4}" text-anchor="end" class="val" style="font-weight:600">${ev[3].toFixed(1)}%</text>`;
+      s += `<text x="${X(lo) - 9}" y="${cy + 4}" text-anchor="end" class="val" style="font-weight:600">${mid.toFixed(1)}%</text>`;
     }
   });
   s += `</svg>`;
-  document.getElementById("eventChart").innerHTML = s;
+  document.getElementById(elId).innerHTML = s;
+}
+rowPlot("eventChart",
+  EVENTS.map(e => [e[0], e[1], e[2], e[3], e[4], e[5]]),
+  "Carry lane-win share per pro event", 40, 90, 10,
+  r => `<strong>${r[0]}</strong><br>carry won ${r[3].toFixed(1)}% of ${r[2]} lanes<br>95% CI ${r[4].toFixed(1)}–${r[5].toFixed(1)}%`);
+rowPlot("monthChart",
+  MONTHS.map(m => [m[0], "2026", m[1], m[2], m[3], m[4]]),
+  "Carry lane-win share per month, Immortal pubs", 40, 90, 10,
+  r => `<strong>${r[0]} 2026</strong><br>carry won ${r[3].toFixed(1)}% of ${r[2].toLocaleString("en")} lanes<br>95% CI ${r[4].toFixed(1)}–${r[5].toFixed(1)}%`);
+
+// ---- pro vs pubs comparison ----
+(function () {
+  const W = 720, ml = 200, mr = 24, rowH = 44, topPad = 8;
+  const H = topPad + COMPARE.length * rowH + 34;
+  const X = axisX(W, ml, mr, 40, 75);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Safelane win share, pro versus Immortal pubs">`;
+  for (let v = 40; v <= 75; v += 5) {
+    const em = v === 50;
+    s += `<line x1="${X(v)}" x2="${X(v)}" y1="${topPad}" y2="${H - 30}" stroke="var(${em ? "--axis" : "--grid"})" stroke-width="${em ? 1.5 : 1}"/>`;
+    s += `<text x="${X(v)}" y="${H - 14}" text-anchor="middle"${em ? ' style="font-weight:600"' : ""}>${v}%</text>`;
+  }
+  COMPARE.forEach((r, i) => {
+    const [name, pro, pub] = r;
+    const cy = topPad + i * rowH + rowH / 2;
+    s += `<text x="${ml - 12}" y="${cy + 4}" text-anchor="end" class="lbl">${name}</text>`;
+    [[pro, "--safe", "Pro", cy - 7], [pub, "--pub", "Immortal pubs", cy + 9]].forEach(([d, c, lab, yy]) => {
+      s += `<line x1="${X(d[1])}" x2="${X(d[2])}" y1="${yy}" y2="${yy}" stroke="var(--axis)" stroke-width="2" stroke-linecap="round"/>`;
+      s += `<circle cx="${X(d[0])}" cy="${yy}" r="5.5" fill="var(${c})" stroke="var(--surface)" stroke-width="2" class="dot" data-t="<strong>${lab}</strong> · ${name}<br>safelane ${d[0].toFixed(1)}% · 95% CI ${d[1].toFixed(1)}–${d[2].toFixed(1)}%"/>`;
+    });
+  });
+  s += `</svg>`;
+  document.getElementById("compareChart").innerHTML = s;
 })();
 
-// ---- histogram ----
-(function () {
-  const W = 720, H = 250, m = {t: 12, r: 12, b: 34, l: 40};
-  const iw = W - m.l - m.r, ih = H - m.t - m.b;
-  const x0 = -2500, x1 = 2900, ymax = 320, binw = 400;
+// ---- histograms ----
+function drawHist(elId, bins, median, x0, x1, ymax, ystep, nLabel) {
+  const W = 420, H = 240, m = {t: 16, r: 10, b: 34, l: 44};
+  const iw = W - m.l - m.r, ih = H - m.t - m.b, binw = 400;
   const X = v => m.l + (v - x0) / (x1 - x0) * iw;
   const Y = v => m.t + ih - v / ymax * ih;
   const bw = X(binw) - X(0);
-  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Histogram of core gold differences at minute 8">`;
-  for (let g = 0; g <= ymax; g += 80) {
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Histogram of core gold differences at minute 8 (${nLabel})">`;
+  for (let g = 0; g <= ymax; g += ystep) {
     s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--grid)" stroke-width="1"/>`;
-    s += `<text x="${m.l - 7}" y="${Y(g) + 4}" text-anchor="end">${g}</text>`;
+    s += `<text x="${m.l - 6}" y="${Y(g) + 4}" text-anchor="end">${g.toLocaleString("en")}</text>`;
   }
-  for (let v = -2000; v <= 2000; v += 1000) {
+  for (let v = -2000; v <= 2000; v += 2000) {
     s += `<text x="${X(v)}" y="${H - m.b + 16}" text-anchor="middle">${v > 0 ? "+" : ""}${v.toLocaleString("en")}</text>`;
   }
-  BINS.forEach((b, i) => {
+  bins.forEach((b, i) => {
     if (!b.n) return;
     const h = ih * b.n / ymax, safeSide = b.lo >= 0;
     s += `<path d="M ${X(b.lo) + 1} ${Y(0)} v ${-Math.max(h - 3, 0.5)} q 0 -3 3 -3 h ${bw - 8} q 3 0 3 3 v ${Math.max(h - 3, 0.5)} z"
@@ -406,21 +557,23 @@ function axisX(W, ml, mr, lo, hi) { return v => ml + (v - lo) / (hi - lo) * (W -
   s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--axis)" stroke-width="1"/>`;
   s += `<line x1="${X(0)}" x2="${X(0)}" y1="${m.t}" y2="${Y(0)}" stroke="var(--axis)" stroke-width="1.5"/>`;
   s += `<text x="${X(0)}" y="${H - m.b + 30}" text-anchor="middle" style="font-weight:600">even</text>`;
-  s += `<line x1="${X(355)}" x2="${X(355)}" y1="${m.t}" y2="${Y(0)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 4"/>`;
-  s += `<text x="${X(355) + 6}" y="${m.t + 10}" class="val" style="font-weight:600">median +355</text>`;
-  s += `<text x="${W - m.r}" y="${H - m.b + 30}" text-anchor="end">core gold at min 8, carry − offlaner →</text>`;
+  s += `<line x1="${X(median)}" x2="${X(median)}" y1="${m.t}" y2="${Y(0)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 4"/>`;
+  s += `<text x="${Math.min(X(median) + 6, W - 90)}" y="${m.t + 4}" class="val" style="font-weight:600">median +${median}</text>`;
+  s += `<text x="${W - m.r}" y="${H - m.b + 30}" text-anchor="end">${nLabel}</text>`;
   s += `</svg>`;
-  const el = document.getElementById("hist");
+  const el = document.getElementById(elId);
   el.innerHTML = s;
   el.querySelectorAll(".hbar").forEach(p => {
     p.addEventListener("mousemove", e => {
-      const b = BINS[+p.dataset.i];
+      const b = bins[+p.dataset.i];
       const side = b.lo >= 0 ? "carry ahead" : "offlaner ahead";
-      showTT(e, `<strong>${b.n} lane${b.n === 1 ? "" : "s"}</strong> · ${side}<br>margin ${b.lo >= 0 ? "+" : ""}${b.lo.toLocaleString("en")} to ${b.lo + 400 >= 0 ? "+" : ""}${(b.lo + 400).toLocaleString("en")} gold`);
+      showTT(e, `<strong>${b.n.toLocaleString("en")} lane${b.n === 1 ? "" : "s"}</strong> · ${side}<br>margin ${b.lo >= 0 ? "+" : ""}${b.lo.toLocaleString("en")} to ${b.lo + 400 >= 0 ? "+" : ""}${(b.lo + 400).toLocaleString("en")} gold`);
     });
     p.addEventListener("mouseleave", hideTT);
   });
-})();
+}
+drawHist("histPro", BINS_PRO, 355, -2900, 3300, 320, 80, "pro · 1,471 lanes");
+drawHist("histPub", BINS_PUB, 200, -3200, 3600, 10000, 2500, "pubs · 51,421 lanes");
 
 document.querySelectorAll(".dot").forEach(d => {
   d.addEventListener("mousemove", e => showTT(e, d.dataset.t));
